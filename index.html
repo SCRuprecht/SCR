@@ -548,7 +548,7 @@ const SPONSOR_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR9RHyz
 // Aufstellung: URL einer als CSV veröffentlichten Google-Tabelle.
 // Leer lassen, solange es noch keine gibt -> Platzhalter wird angezeigt.
 // Anleitung zum Einrichten: siehe Nachricht im Chat.
-const LINEUP_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR9RHyz2B02ITUrOQtYAilxHe7TUAomMX6V1r9AxyiNWs11-WEObnlZxxjXM72aT1Hxd-98jpk3fe9j/pub?gid=0&single=true&output=csv";
+const LINEUP_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR9RHyz2B02ITUrOQtYAilxHe7TUAomMX6V1r9AxyiNWs11-WEObnlZxxjXM72aT1Hxd-98jpk3fe9j/pub?gid=1400075610&single=true&output=csv";
 
 const VENUE = "Hagelschutz.com Arena, Flurgasse 352, 8181 St. Ruprecht an der Raab";
 const MAPS_URL = "https://www.google.com/maps/place//data=!4m2!3m1!1s0x476e4f825cdab17b:0x5609bca7a0cbdae7?sa=X&ved=1t:8290&ictx=111";
@@ -1036,7 +1036,9 @@ function renderLineup(rows){
 }
 
 function loadLineup(){
-  const gateMatch = getLineupGateMatch();
+  // TESTMODUS: Sperre aus. Zum Wiedereinschalten LINEUP_GATE_ACTIVE auf true setzen.
+  const LINEUP_GATE_ACTIVE = false;
+  const gateMatch = LINEUP_GATE_ACTIVE ? getLineupGateMatch() : null;
   const LINEUP_LEAD_MS = 30*60*1000; // 30 Minuten vor Anpfiff
   if(gateMatch && (gateMatch.dt - LINEUP_LEAD_MS) > now){
     console.log("[Aufstellung] Gesperrt, Freigabe erst ab (30min vor Anpfiff):", new Date(gateMatch.dt - LINEUP_LEAD_MS));
