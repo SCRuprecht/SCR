@@ -429,7 +429,7 @@
       <div class="sec-eyebrow">Kampfmannschaft</div>
       <div class="sec-title">Kader</div>
     </div>
-    <div class="staff-line">Trainer: Manfred Mandl · Co-Trainer: Amel Sahbegovic</div>
+    <div class="staff-line" id="staff-line">Trainer: Manfred Mandl · Co-Trainer: Amel Sahbegovic</div>
     <div class="kader-grid" id="kader-grid"><!-- filled by JS --></div>
   </div>
 </section>
@@ -1059,6 +1059,13 @@ function loadLineup(){
       const kader = deriveKaderFromRows(allRows);
       if(kader.length > 0) renderKader(kader);
       else console.log("[Kader] Keine Zeilen mit Name+Rückennummer gefunden, behalte bisherigen Kader.");
+
+      // Trainer im Kader-Bereich ebenfalls aus der Tabelle (Spalten "Trainer" / "Co-Trainer")
+      const tr = (allRows.find(r=>r.trainer && r.trainer.trim())||{}).trainer || "";
+      const ct = (allRows.find(r=>r.cotrainer && r.cotrainer.trim())||{}).cotrainer || "";
+      const staffLine = [tr && ("Trainer: "+tr), ct && ("Co-Trainer: "+ct)].filter(Boolean).join(" · ");
+      const staffEl = document.getElementById("staff-line");
+      if(staffEl && staffLine) staffEl.textContent = staffLine;
 
       if(gateMatch && (gateMatch.dt - LINEUP_LEAD_MS) > now) return; // waehrend Sperre nichts weiter anzeigen
       if(rows.length === 0) renderEmptyLineup();
