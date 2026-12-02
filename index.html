@@ -1042,8 +1042,8 @@ function renderLineup(rows){
 }
 
 function loadLineup(){
-  // TESTMODUS: Sperre aus. Zum Wiedereinschalten LINEUP_GATE_ACTIVE auf true setzen.
-  const LINEUP_GATE_ACTIVE = false;
+  // Sperre: Aufstellung erst 30 Minuten vor Anpfiff sichtbar (zum Testen auf false setzen).
+  const LINEUP_GATE_ACTIVE = true;
   const gateMatch = LINEUP_GATE_ACTIVE ? getLineupGateMatch() : null;
   const LINEUP_LEAD_MS = 30*60*1000; // 30 Minuten vor Anpfiff
   if(gateMatch && (gateMatch.dt - LINEUP_LEAD_MS) > now){
