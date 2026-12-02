@@ -927,7 +927,7 @@ function classifyPosition(raw){
     abbr = k.includes("links") ? "LA" : k.includes("recht") ? "RA" : "FL";
   }
   else if(k.includes("sturm") || k.includes("stuermer") || k.includes("angriff") || k.includes("spitze")){
-    band = 5; abbr = "ST";
+    band = 5; abbr = k.includes("links") ? "LS" : k.includes("recht") ? "RS" : "ST";
   }
   else if(k){ abbr = k.slice(0,2).toUpperCase(); }
 
@@ -994,25 +994,31 @@ function renderLineup(rows){
   // Jeden Spieler einer Zeile (Tor..Sturm) und einer Links/Mitte/Rechts-Tendenz zuordnen
   const placed = starters.map(p => ({...p, ...classifyPosition(p.linie)}));
 
-  // Nur Zeilen verwenden, die tatsaechlich besetzt sind -> Formation wird sichtbar,
-  // nicht immer starr 4-4-2
+  // Nur Zeilen verwenden, die tatsaechlich besetzt sind -> Formation wird sichtbar.
+  // Feste Hoehen wie in TV-Einblendungen: Torwart im Fuenfmeterraum, Abwehr an der
+  // Strafraumkante, Angriff vorne (Tor unten, Angriff oben).
   const bandsPresent = [...new Set(placed.map(p=>p.band))].sort((a,b)=>a-b);
-  const topY = 12, bottomY = 84;
-  const yFor = band => {
-    const i = bandsPresent.indexOf(band);
-    return bandsPresent.length <= 1 ? bottomY : bottomY - i*(bottomY-topY)/(bandsPresent.length-1);
+  const Y_FOR_BAND = {0:89, 1:76, 2:62, 3:50, 4:37, 5:20};
+  // Breite je Anzahl Spieler in einer Reihe (halbe Spannweite um die Mitte)
+  const halfSpan = (band,n) => {
+    if(n<=1) return 0;
+    if(n===2) return band===2 ? 14 : 17;
+    if(n===3) return band===1 ? 26 : band===2 ? 24 : 31;
+    if(n===4) return 36;
+    if(n===5) return 40;
+    return 42;
   };
 
   let badgesHTML = "";
   bandsPresent.forEach(band=>{
     const row = placed.filter(p=>p.band===band).sort((a,b)=>a.lr-b.lr || a.rueckennummer-b.rueckennummer);
     const n = row.length;
-    // Stuermer und defensives Mittelfeld enger zusammen (Hoehe Innenverteidiger/Fuenfmeterraum),
-    // statt bis an die Aussenlinie zu spreizen
-    const [minX,maxX] = (band===5 || band===2) ? [38,62] : [15,85];
+    const h = halfSpan(band,n);
     row.forEach((p,i)=>{
-      const x = n===1 ? (minX+maxX)/2 : minX + i*((maxX-minX)/(n-1));
-      const y = yFor(band);
+      const x = n===1 ? 50 : (50-h) + i*(2*h/(n-1));
+      // Dreier-Sturm: der mittlere Spieler steht etwas weiter vorne als die Fluegel
+      let y = Y_FOR_BAND[band] !== undefined ? Y_FOR_BAND[band] : 50;
+      if(band===5 && n===3 && i===1) y -= 5;
       const name = nameFor(p);
       const shortName = name.split(" ").pop();
       badgesHTML += '<div class="badge" style="left:'+x+'%;top:'+y+'%">' +
